@@ -1,0 +1,60 @@
+id: ssh_key_age
+title: SSH Key Age
+discussion: |
+  SSH keys should be rotated periodically. Old keys may have been
+  inadvertently exposed, backed up insecurely, or copied to machines
+  you no longer control. Regular rotation limits the window of
+  exposure if a key is compromised.
+check:
+  type: shell
+  command: |
+    keyfile=""
+    if [ -f ~/.ssh/id_ed25519 ]; then
+      keyfile=~/.ssh/id_ed25519
+    elif [ -f ~/.ssh/id_ecdsa ]; then
+      keyfile=~/.ssh/id_ecdsa
+    elif [ -f ~/.ssh/id_rsa ]; then
+      keyfile=~/.ssh/id_rsa
+    fi
+    if [ -z "$keyfile" ]; then
+      echo "pass"
+    else
+      mod_epoch=$(stat -f %m "$keyfile" 2>/dev/null)
+      now_epoch=$(date +%s)
+      age_days=$(( (now_epoch - mod_epoch) / 86400 ))
+      if [ "$age_days" -lt 730 ]; then
+        echo "pass"
+      elif [ "$age_days" -lt 1460 ]; then
+        echo "warn"
+      else
+        echo "fail"
+      fi
+    fi
+result:
+  string: "pass"
+fix: |
+  1. Generate a fresh key: ssh-keygen -t ed25519 -C "your_email@example.com"
+  2. Upload the new public key to all services (GitHub, servers, etc.)
+  3. Test connectivity with the new key
+  4. Revoke the old key from all authorized_keys files and service settings
+  5. Delete the old private key
+severity: medium
+macOS:
+  - "14.0"
+  - "15.0"
+  - "26.0"
+protection:
+  category: developer
+  impact: medium
+  tier: none
+  profiles:
+    everyday: 0.0
+    professional: 0.3
+    technical: 0.8
+  threat_context: |
+    Long-lived SSH keys accumulate risk. They may exist in old backups,
+    on decommissioned machines, or in forgotten CI/CD systems. Rotation
+    every 1-2 years is considered good practice.
+  tags:
+    - developer
+    - key-rotation

@@ -1,0 +1,40 @@
+id: ad_tracking
+title: Ad tracking is limited
+discussion: |
+  macOS includes a personalized advertising identifier that can be used to
+  track your activity across apps and websites. Limiting ad tracking
+  restricts this identifier and reduces cross-app profiling.
+check:
+  type: shell
+  command: |
+    val=$(defaults read com.apple.AdLib forceLimitAdTracking 2>&1)
+    if [ "$val" = "1" ]; then
+      echo "pass"
+    elif echo "$val" | grep -qi "does not exist"; then
+      echo "warn"
+    elif [ "$val" = "0" ]; then
+      echo "fail"
+    else
+      echo "warn"
+    fi
+result:
+  string: "pass"
+fix: |
+  1. Open System Settings > Privacy & Security > Apple Advertising.
+  2. Disable "Personalized Ads".
+  3. This limits the advertising identifier shared with apps and Apple's ad network.
+severity: medium
+macOS: ["14.0", "15.0", "26.0"]
+protection:
+  category: privacy
+  impact: medium
+  tier: none
+  profiles:
+    everyday: 0.7
+    professional: 0.8
+    technical: 1.0
+  threat_context: |
+    Advertising identifiers enable cross-app tracking and behavioral
+    profiling. Data brokers and ad networks use these to build detailed
+    profiles that can be purchased by anyone, including bad actors.
+  tags: [tracking, data-minimization, advertising]

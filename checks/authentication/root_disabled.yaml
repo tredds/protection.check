@@ -1,0 +1,41 @@
+id: root_disabled
+title: Root user is disabled
+discussion: |
+  The root account has unrestricted access to the entire system. On macOS it
+  is disabled by default. Enabling it creates a high-value target for
+  attackers and removes safeguards that admin accounts still respect.
+check:
+  type: shell
+  command: |
+    val=$(dscl . -read /Users/root AuthenticationAuthority 2>&1)
+    if echo "$val" | grep -qi "No such key"; then
+      echo "pass"
+    elif echo "$val" | grep -qi "DisabledUser"; then
+      echo "pass"
+    elif echo "$val" | grep -qi "error"; then
+      echo "pass"
+    else
+      echo "fail"
+    fi
+result:
+  string: "pass"
+fix: |
+  1. Open Directory Utility (search in Spotlight).
+  2. Click the lock icon and authenticate.
+  3. From the Edit menu, select "Disable Root User".
+  4. Alternatively, run: dsenableroot -d
+severity: high
+macOS: ["14.0", "15.0", "26.0"]
+protection:
+  category: authentication
+  impact: high
+  tier: none
+  profiles:
+    everyday: 1.0
+    professional: 1.0
+    technical: 1.0
+  threat_context: |
+    An enabled root account can be brute-forced or exploited via privilege
+    escalation vulnerabilities. macOS disables it by default for good reason;
+    re-enabling it weakens the security model.
+  tags: [privilege-escalation, cis-benchmark]

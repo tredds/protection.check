@@ -1,0 +1,45 @@
+id: httpd_disabled
+title: Built-in web server disabled
+discussion: |
+  macOS includes Apache httpd which can serve web content. Unless you
+  are actively developing or hosting a website locally, this service
+  should be disabled to reduce your network attack surface.
+check:
+  type: shell
+  command: |
+    launchctl list org.apache.httpd >/dev/null 2>&1
+    if [ $? -ne 0 ]; then
+      echo "pass"
+    else
+      echo "fail"
+    fi
+result:
+  string: "pass"
+fix: |
+  1. Open Terminal
+  2. Run: sudo apachectl stop
+  3. Run: sudo launchctl unload -w /System/Library/LaunchDaemons/org.apache.httpd.plist
+severity: medium
+macOS:
+  - "14.0"
+  - "15.0"
+  - "26.0"
+references:
+  cis:
+    benchmark:
+      - "4.2 (level 1)"
+protection:
+  category: network
+  impact: medium
+  tier: none
+  profiles:
+    everyday: 0.6
+    professional: 0.9
+    technical: 1.0
+  threat_context: |
+    A running web server accepts incoming HTTP connections from the
+    network. Misconfigured or unpatched web servers are one of the
+    most common attack vectors. Most users have no need for this service.
+  tags:
+    - network-security
+    - unnecessary-service

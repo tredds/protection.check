@@ -1,0 +1,32 @@
+id: tcc_location
+title: Location services per-app audit
+discussion: |
+  Apps with location access can track where you are. Review which
+  apps have this permission and whether they need it.
+check:
+  type: shell
+  command: |
+    count=$(sqlite3 '/Library/Application Support/com.apple.TCC/TCC.db' "SELECT COUNT(*) FROM access WHERE service='kTCCServiceUbiquity' AND auth_value=2" 2>/dev/null)
+    if [ -z "$count" ] || [ "$count" = "" ]; then
+      echo "skipped"
+    elif [ "$count" -le 5 ]; then
+      echo "pass"
+    else
+      echo "warn"
+    fi
+result:
+  string: "pass"
+severity: medium
+macOS: ["14.0", "15.0", "26.0"]
+protection:
+  category: privacy
+  impact: medium
+  tier: fullDiskAccess
+  profiles:
+    everyday: 0.5
+    professional: 0.6
+    technical: 0.8
+  threat_context: |
+    Location data reveals where you live, work, and travel.
+    Stalkerware specifically targets location permissions.
+  tags: [tcc, privacy-audit, stalkerware]

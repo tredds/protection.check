@@ -1,0 +1,41 @@
+id: mail_privacy
+title: Mail privacy protection is enabled
+discussion: |
+  Apple Mail can protect your privacy by routing remote content through
+  relay servers, hiding your IP address and preventing senders from knowing
+  when and where you opened their email.
+check:
+  type: shell
+  command: |
+    val=$(defaults read com.apple.mail-shared PrivacyProtectionLevel 2>&1)
+    if [ "$val" = "1" ] || [ "$val" = "2" ]; then
+      echo "pass"
+    elif echo "$val" | grep -qi "does not exist"; then
+      echo "pass"
+    elif [ "$val" = "0" ]; then
+      echo "fail"
+    else
+      echo "warn"
+    fi
+result:
+  string: "pass"
+fix: |
+  1. Open the Mail app.
+  2. Go to Mail > Settings > Privacy.
+  3. Enable "Protect Mail Activity".
+  4. This hides your IP address and prevents tracking pixels from confirming email opens.
+severity: medium
+macOS: ["14.0", "15.0", "26.0"]
+protection:
+  category: privacy
+  impact: medium
+  tier: none
+  profiles:
+    everyday: 0.8
+    professional: 0.9
+    technical: 1.0
+  threat_context: |
+    Email tracking pixels reveal your IP address, location, device type,
+    and exact open time to senders. Phishing campaigns use open tracking
+    to confirm active targets and tailor follow-up attacks.
+  tags: [email, tracking, data-minimization]

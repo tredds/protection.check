@@ -1,0 +1,50 @@
+id: printer_sharing
+title: Printer sharing disabled
+discussion: |
+  Printer sharing exposes your Mac's printing services to other
+  devices on the network. This is rarely needed and adds an
+  unnecessary network service that could be exploited.
+check:
+  type: shell
+  command: |
+    output=$(defaults read /Library/Preferences/com.apple.printerSharing Shared 2>&1)
+    if echo "$output" | grep -q "0"; then
+      echo "pass"
+    elif echo "$output" | grep -qi "does not exist"; then
+      echo "pass"
+    elif echo "$output" | grep -q "1"; then
+      echo "fail"
+    else
+      echo "pass"
+    fi
+result:
+  string: "pass"
+fix: |
+  1. Open System Settings
+  2. Go to General > Sharing
+  3. Turn off Printer Sharing
+severity: medium
+macOS:
+  - "14.0"
+  - "15.0"
+  - "26.0"
+references:
+  cis:
+    benchmark:
+      - "2.3.2 (level 1)"
+protection:
+  category: network
+  impact: medium
+  tier: none
+  profiles:
+    everyday: 0.6
+    professional: 0.9
+    technical: 1.0
+  threat_context: |
+    Printer sharing exposes CUPS services on the network. Print
+    spooler vulnerabilities have historically been a common attack
+    vector, as demonstrated by PrintNightmare on Windows.
+  fix_settings_path: "x-apple.systempreferences:com.apple.preferences.sharing?Services_PrinterSharing"
+  tags:
+    - sharing
+    - network-security

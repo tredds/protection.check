@@ -1,0 +1,32 @@
+id: tcc_contacts
+title: Contacts access audit
+discussion: |
+  Apps with contacts access can read your entire address book.
+  Review which apps need this permission.
+check:
+  type: shell
+  command: |
+    count=$(sqlite3 '/Library/Application Support/com.apple.TCC/TCC.db' "SELECT COUNT(*) FROM access WHERE service='kTCCServiceAddressBook' AND auth_value=2" 2>/dev/null)
+    if [ -z "$count" ] || [ "$count" = "" ]; then
+      echo "skipped"
+    elif [ "$count" -le 5 ]; then
+      echo "pass"
+    else
+      echo "warn"
+    fi
+result:
+  string: "pass"
+severity: medium
+macOS: ["14.0", "15.0", "26.0"]
+protection:
+  category: privacy
+  impact: medium
+  tier: fullDiskAccess
+  profiles:
+    everyday: 0.5
+    professional: 0.6
+    technical: 0.7
+  threat_context: |
+    Your contacts contain names, emails, phone numbers, and addresses.
+    Malware with contacts access can exfiltrate your entire social network.
+  tags: [tcc, privacy-audit]

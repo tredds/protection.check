@@ -1,0 +1,46 @@
+id: firefox_extensions
+title: Firefox extensions audit
+discussion: |
+  Firefox extensions can read your browsing data. Review which
+  extensions are installed and remove any you don't recognize.
+check:
+  type: shell
+  command: |
+    profilesDir="$HOME/Library/Application Support/Firefox/Profiles"
+    if [ ! -d "$profilesDir" ]; then
+      echo "skipped"
+      exit 0
+    fi
+    extFile=$(find "$profilesDir" -name "extensions.json" -maxdepth 2 2>/dev/null | head -1)
+    if [ -z "$extFile" ]; then
+      echo "pass"
+      exit 0
+    fi
+    count=$(python3 -c "import json; d=json.load(open('$extFile')); print(len([a for a in d.get('addons',[]) if a.get('type')=='extension' and a.get('active')]))" 2>/dev/null)
+    if [ -z "$count" ] || [ "$count" -le 10 ]; then
+      echo "pass"
+    elif [ "$count" -le 20 ]; then
+      echo "warn"
+    else
+      echo "fail"
+    fi
+result:
+  string: "pass"
+fix: |
+  1. Open Firefox
+  2. Go to about:addons
+  3. Review and remove extensions you don't use
+severity: high
+macOS: ["14.0", "15.0", "26.0"]
+protection:
+  category: browser
+  impact: high
+  tier: fullDiskAccess
+  profiles:
+    everyday: 0.6
+    professional: 0.8
+    technical: 0.9
+  threat_context: |
+    Browser extensions can be compromised via ownership changes or
+    malicious updates. Each extension has access to your browsing data.
+  tags: [browser-security, extension-audit]

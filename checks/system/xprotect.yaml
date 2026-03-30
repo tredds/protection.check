@@ -1,0 +1,43 @@
+id: xprotect
+title: XProtect malware definitions
+discussion: |
+  XProtect is Apple's built-in malware scanner. It checks downloaded files
+  against a database of known malware signatures. The definitions must be
+  current to detect recent threats.
+check:
+  type: shell
+  command: |
+    ver=$(/usr/bin/xprotect version 2>/dev/null)
+    if [ -n "$ver" ]; then
+      echo "pass"
+    else
+      ver=$(/usr/bin/defaults read /Library/Apple/System/Library/CoreServices/XProtect.bundle/Contents/Info.plist CFBundleShortVersionString 2>/dev/null)
+      if [ -n "$ver" ]; then echo "pass"; else echo "fail"; fi
+    fi
+result:
+  string: "pass"
+fix: |
+  1. Open System Settings
+  2. Go to General > Software Update
+  3. Click the info button next to Automatic Updates
+  4. Make sure "Install Security Responses and system files" is on
+severity: medium
+macOS:
+  - "14.0"
+  - "15.0"
+  - "26.0"
+protection:
+  category: system
+  impact: medium
+  tier: none
+  profiles:
+    everyday: 0.8
+    professional: 0.8
+    technical: 0.7
+  threat_context: |
+    XProtect catches known malware before it runs. Outdated definitions
+    mean recently discovered malware won't be detected.
+  fix_settings_path: "x-apple.systempreferences:com.apple.Software-Update-Preferences.extension"
+  tags:
+    - malware-defense
+    - auto-update

@@ -1,0 +1,48 @@
+id: safari_develop_menu
+title: Safari Develop Menu
+discussion: |
+  The Safari Develop menu provides access to the Web Inspector, JavaScript
+  console, and other debugging tools. For non-developers, having this
+  enabled is unnecessary and could be exploited by social engineering
+  attacks that instruct users to paste code into the console.
+check:
+  type: shell
+  command: |
+    output=$(defaults read com.apple.Safari IncludeDevelopMenu 2>&1)
+    if [ "$output" = "0" ] || echo "$output" | grep -q "does not exist"; then
+      echo "pass"
+    else
+      echo "warn"
+    fi
+result:
+  string: "pass"
+fix: |
+  1. Open Safari > Settings > Advanced
+  2. Uncheck "Show features for web developers"
+  3. Note: developers should keep this enabled — this check is primarily
+     for non-technical users
+severity: low
+macOS:
+  - "14.0"
+  - "15.0"
+  - "26.0"
+references:
+  cis:
+    benchmark:
+      - "6.3.4 (level 1)"
+protection:
+  category: browser
+  impact: low
+  tier: none
+  profiles:
+    everyday: 0.3
+    professional: 0.2
+    technical: 0.0
+  threat_context: |
+    Social engineering attacks sometimes instruct users to open the
+    browser console and paste malicious JavaScript. Without the Develop
+    menu, casual users cannot easily access the console.
+  tags:
+    - cis
+    - browser-security
+    - social-engineering-defense

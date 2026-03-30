@@ -1,0 +1,46 @@
+id: sip
+title: System Integrity Protection
+discussion: |
+  SIP prevents malware from modifying protected system files and folders,
+  even if it has root access. This is one of macOS's most important
+  security features and should never be disabled.
+check:
+  type: shell
+  command: |
+    output=$(/usr/bin/csrutil status 2>&1)
+    if echo "$output" | grep -q "enabled" && ! echo "$output" | grep -q "unknown" && ! echo "$output" | grep -q "disabled"; then
+      echo "pass"
+    else
+      echo "fail"
+    fi
+result:
+  string: "pass"
+fix: |
+  1. Shut down your Mac
+  2. Turn it back on and hold the power button (Apple Silicon) or Command+R (Intel)
+  3. In the menu bar, click Utilities > Terminal
+  4. Type: csrutil enable
+  5. Press Return and restart
+severity: critical
+macOS:
+  - "14.0"
+  - "15.0"
+  - "26.0"
+references:
+  cis:
+    benchmark:
+      - "5.1.1 (level 1)"
+protection:
+  category: system
+  impact: critical
+  tier: none
+  profiles:
+    everyday: 1.0
+    professional: 1.0
+    technical: 1.0
+  threat_context: |
+    Without SIP, malware that gains root access can modify system files
+    permanently. This is how rootkits persist across restarts.
+  tags:
+    - essential
+    - system-integrity

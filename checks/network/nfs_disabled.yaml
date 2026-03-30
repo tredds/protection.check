@@ -1,0 +1,49 @@
+id: nfs_disabled
+title: NFS server disabled
+discussion: |
+  NFS (Network File System) is a legacy file sharing protocol. Unless
+  you specifically need to share files with Unix/Linux systems using
+  NFS, this service should be disabled as it provides broad file access
+  with minimal authentication by default.
+check:
+  type: shell
+  command: |
+    launchctl list com.apple.nfsd >/dev/null 2>&1
+    if [ $? -ne 0 ]; then
+      echo "pass"
+    else
+      echo "fail"
+    fi
+result:
+  string: "pass"
+fix: |
+  1. Open Terminal
+  2. Run: sudo nfsd stop
+  3. Run: sudo launchctl unload -w /System/Library/LaunchDaemons/com.apple.nfsd.plist
+  4. Remove or empty /etc/exports if it exists
+severity: medium
+macOS:
+  - "14.0"
+  - "15.0"
+  - "26.0"
+references:
+  cis:
+    benchmark:
+      - "4.3 (level 1)"
+protection:
+  category: network
+  impact: medium
+  tier: none
+  profiles:
+    everyday: 0.6
+    professional: 0.9
+    technical: 1.0
+  threat_context: |
+    NFS traditionally relies on IP-based trust rather than strong
+    authentication. A running NFS server on a compromised network
+    can expose sensitive files to any attacker who can spoof or
+    reach the trusted IP range.
+  tags:
+    - network-security
+    - unnecessary-service
+    - legacy-protocol

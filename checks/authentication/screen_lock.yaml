@@ -1,0 +1,43 @@
+id: screen_lock
+title: Screen lock enabled
+discussion: |
+  A screen lock prevents unauthorized physical access to your Mac when you
+  step away. Without it, anyone nearby can read your files, install software,
+  or impersonate you in seconds.
+check:
+  type: shell
+  command: |
+    result=$(sysadminctl -screenLock status 2>&1)
+    if echo "$result" | grep -q "delay is"; then
+      echo "pass"
+    elif echo "$result" | grep -q "is off"; then
+      echo "fail"
+    else
+      fallback=$(defaults read com.apple.screensaver askForPassword 2>/dev/null)
+      if [ "$fallback" = "1" ]; then
+        echo "pass"
+      else
+        echo "fail"
+      fi
+    fi
+result:
+  string: "pass"
+fix: |
+  1. Open System Settings > Lock Screen.
+  2. Set "Require password after screen saver begins or display is turned off" to "Immediately" or a short delay.
+  3. Alternatively, run: sysadminctl -screenLock immediate -password -
+severity: critical
+macOS: ["14.0", "15.0", "26.0"]
+protection:
+  category: authentication
+  impact: critical
+  tier: none
+  profiles:
+    everyday: 1.0
+    professional: 1.0
+    technical: 1.0
+  threat_context: |
+    Physical access attacks are the simplest vector. An unlocked Mac left
+    unattended in a coffee shop, office, or shared space can be fully
+    compromised in under a minute.
+  tags: [physical-access, cis-benchmark]

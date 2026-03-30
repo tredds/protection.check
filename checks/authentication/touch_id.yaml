@@ -1,0 +1,41 @@
+id: touch_id
+title: Touch ID is enabled
+discussion: |
+  Touch ID provides fast biometric authentication that encourages use of
+  stronger passwords. When Touch ID is available and enabled, users are less
+  likely to choose short or simple passwords out of convenience.
+check:
+  type: shell
+  command: "bioutil -r -s 2>&1"
+result:
+  string: "pass"
+  eval: |
+    output=$(bioutil -r -s 2>&1)
+    if echo "$output" | grep -q "Biometrics functionality: 1" && echo "$output" | grep -q "Biometrics for unlock: 1"; then
+      echo "pass"
+    elif echo "$output" | grep -q "Biometrics functionality: 1"; then
+      echo "warn"
+    elif echo "$output" | grep -qi "not supported\|error\|no such"; then
+      echo "pass"
+    else
+      echo "fail"
+    fi
+fix: |
+  1. Open System Settings > Touch ID & Password.
+  2. Add a fingerprint if none are enrolled.
+  3. Enable "Use Touch ID to unlock your Mac".
+severity: medium
+macOS: ["14.0", "15.0", "26.0"]
+protection:
+  category: authentication
+  impact: medium
+  tier: none
+  profiles:
+    everyday: 0.6
+    professional: 0.7
+    technical: 0.8
+  threat_context: |
+    Biometric authentication reduces password fatigue and shoulder-surfing
+    risk. Users with Touch ID enabled tend to use longer, stronger passwords
+    since they rarely need to type them.
+  tags: [biometrics, usability]

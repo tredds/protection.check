@@ -1,0 +1,65 @@
+id: launchagent_persistence
+title: Suspicious LaunchAgents
+discussion: |
+  LaunchAgents are plist files that tell macOS to run programs
+  automatically at login. Legitimate software uses them, but so does
+  malware. This check looks for LaunchAgents that point to executables
+  in suspicious locations — temp directories, hidden folders, or paths
+  commonly used by infostealers.
+check:
+  type: shell
+  command: |
+    suspicious=0
+    if [ -d ~/Library/LaunchAgents ]; then
+      for plist in ~/Library/LaunchAgents/*.plist; do
+        [ -f "$plist" ] || continue
+        prog=$(/usr/bin/defaults read "$plist" ProgramArguments 2>/dev/null | tr -d '(),"' | xargs 2>/dev/null)
+        if [ -z "$prog" ]; then
+          prog=$(/usr/bin/defaults read "$plist" Program 2>/dev/null)
+        fi
+        if echo "$prog" | grep -qiE '/tmp/|/var/tmp/|/.cache/|/.npm/|/.local/bin/|/Users/[^/]+/\.[a-z]'; then
+          suspicious=$((suspicious + 1))
+        fi
+      done
+    fi
+    if [ "$suspicious" -eq 0 ]; then
+      echo "pass"
+    elif [ "$suspicious" -le 2 ]; then
+      echo "warn"
+    else
+      echo "fail"
+    fi
+result:
+  string: "pass"
+fix: |
+  1. Open Finder and press Cmd+Shift+G, then type: ~/Library/LaunchAgents
+  2. Review each .plist file — right-click > Open With > TextEdit
+  3. Look at the ProgramArguments or Program path
+  4. If it points to /tmp/, a hidden folder, or something you do not recognize:
+     a. Move the plist to your Desktop (do not delete yet)
+     b. Restart your Mac
+     c. If everything works normally, delete the plist
+  5. If you suspect malware, run a scan with Malwarebytes (free)
+severity: high
+macOS:
+  - "14.0"
+  - "15.0"
+  - "26.0"
+protection:
+  category: threat
+  impact: high
+  tier: none
+  profiles:
+    everyday: 0.7
+    professional: 0.8
+    technical: 1.0
+  threat_context: |
+    In 2025-2026, infostealers like AMOS and Poseidon persist via
+    LaunchAgents. This check finds suspicious entries with paths in
+    temp directories or hidden folders. Legitimate apps use paths like
+    /Applications/ or /Library/ — malware hides in dotfiles and tmp.
+  tags:
+    - malware-persistence
+    - infostealer
+    - supply-chain
+    - novel

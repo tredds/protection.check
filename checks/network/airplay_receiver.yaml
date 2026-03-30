@@ -1,0 +1,50 @@
+id: airplay_receiver
+title: AirPlay Receiver disabled
+discussion: |
+  AirPlay Receiver allows other Apple devices to stream content to
+  your Mac. While convenient, it opens a network service that listens
+  for incoming connections and makes your Mac discoverable.
+check:
+  type: shell
+  command: |
+    output=$(defaults read com.apple.controlcenter "NSStatusItem Visible AirplayReceiver" 2>&1)
+    if echo "$output" | grep -q "0"; then
+      echo "pass"
+    elif echo "$output" | grep -qi "does not exist"; then
+      echo "warn"
+    elif echo "$output" | grep -q "1"; then
+      echo "fail"
+    else
+      echo "warn"
+    fi
+result:
+  string: "pass"
+fix: |
+  1. Open System Settings
+  2. Go to General > AirDrop & Handoff
+  3. Turn off AirPlay Receiver
+severity: low
+macOS:
+  - "14.0"
+  - "15.0"
+  - "26.0"
+references:
+  cis:
+    benchmark:
+      - "2.1.2 (level 1)"
+protection:
+  category: network
+  impact: low
+  tier: none
+  profiles:
+    everyday: 0.5
+    professional: 0.7
+    technical: 0.9
+  threat_context: |
+    AirPlay Receiver opens a network listener that advertises your
+    Mac to nearby devices. On untrusted networks, this increases
+    your attack surface and reveals your device's presence.
+  fix_settings_path: "x-apple.systempreferences:com.apple.AirDrop-Handoff-Settings.extension"
+  tags:
+    - sharing
+    - wireless

@@ -1,0 +1,53 @@
+id: chrome_extensions
+title: Chrome Extension Count
+discussion: |
+  Each Chrome extension can read page content, intercept network
+  requests, and access browser data. Malicious or compromised extensions
+  have been used to steal passwords, inject ads, and exfiltrate browsing
+  history. Fewer extensions means a smaller attack surface.
+check:
+  type: shell
+  command: |
+    ext_dir="$HOME/Library/Application Support/Google/Chrome/Default/Extensions"
+    if [ ! -d "$ext_dir" ]; then
+      echo "pass"
+    else
+      count=$(ls -1d "$ext_dir"/*/ 2>/dev/null | wc -l | tr -d ' ')
+      if [ "$count" -le 10 ]; then
+        echo "pass"
+      elif [ "$count" -le 20 ]; then
+        echo "warn"
+      else
+        echo "fail"
+      fi
+    fi
+result:
+  string: "pass"
+fix: |
+  1. Open Chrome and go to chrome://extensions/
+  2. Review each extension — do you recognize and use it?
+  3. Remove anything you do not actively use
+  4. Check permissions for remaining extensions — limit site access
+  5. Aim for 10 or fewer extensions
+severity: high
+macOS:
+  - "14.0"
+  - "15.0"
+  - "26.0"
+protection:
+  category: browser
+  impact: high
+  tier: fullDiskAccess
+  profiles:
+    everyday: 0.7
+    professional: 0.8
+    technical: 0.9
+  threat_context: |
+    In 2024-2025, several popular Chrome extensions with millions of
+    users were compromised through phishing of extension developers.
+    The attackers pushed malicious updates that stole session cookies
+    and credentials.
+  tags:
+    - browser-security
+    - extension-hygiene
+    - supply-chain

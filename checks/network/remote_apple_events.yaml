@@ -1,0 +1,48 @@
+id: remote_apple_events
+title: Remote Apple Events disabled
+discussion: |
+  Remote Apple Events allows other computers to send Apple Events
+  to your Mac, which can trigger actions and run scripts remotely.
+  This is a powerful automation vector that should be disabled
+  unless specifically required.
+check:
+  type: shell
+  command: |
+    launchctl list com.apple.AEServer >/dev/null 2>&1
+    if [ $? -ne 0 ]; then
+      echo "pass"
+    else
+      echo "fail"
+    fi
+result:
+  string: "pass"
+fix: |
+  1. Open System Settings
+  2. Go to General > Sharing
+  3. Turn off Remote Apple Events
+severity: high
+macOS:
+  - "14.0"
+  - "15.0"
+  - "26.0"
+references:
+  cis:
+    benchmark:
+      - "2.3.5 (level 1)"
+protection:
+  category: network
+  impact: high
+  tier: none
+  profiles:
+    everyday: 0.7
+    professional: 1.0
+    technical: 1.0
+  threat_context: |
+    Remote Apple Events lets other machines execute AppleScript
+    commands on your Mac. An attacker with network access could
+    use this to run arbitrary scripts, exfiltrate data, or install
+    malware.
+  fix_settings_path: "x-apple.systempreferences:com.apple.preferences.sharing?Services_RemoteAppleEvent"
+  tags:
+    - sharing
+    - remote-access

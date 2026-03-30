@@ -1,0 +1,41 @@
+id: filevault
+title: FileVault disk encryption
+discussion: |
+  FileVault encrypts your entire startup disk. If your Mac is lost
+  or stolen, nobody can access your files without your login password.
+check:
+  type: shell
+  command: "/usr/sbin/diskutil info / 2>&1 | /usr/bin/grep -ci 'FileVault:.*Yes'"
+result:
+  integer: 1
+fix: |
+  1. Open System Settings
+  2. Go to Privacy & Security
+  3. Scroll to FileVault
+  4. Click Turn On FileVault
+  5. Save the recovery key securely
+severity: critical
+macOS:
+  - "14.0"
+  - "15.0"
+  - "26.0"
+references:
+  cis:
+    benchmark:
+      - "5.1.1 (level 1)"
+protection:
+  category: encryption
+  impact: critical
+  tier: none
+  profiles:
+    everyday: 1.0
+    professional: 1.0
+    technical: 1.0
+  threat_context: |
+    If your Mac is stolen, FileVault prevents anyone from reading your
+    data — even if they remove the drive and connect it to another computer.
+  fix_settings_path: "x-apple.systempreferences:com.apple.preference.security?FDE"
+  learn_path: /learn/encryption/filevault
+  tags:
+    - essential
+    - physical-security

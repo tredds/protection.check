@@ -1,0 +1,34 @@
+id: tcc_full_disk
+title: Full Disk Access audit
+discussion: |
+  Apps with Full Disk Access can read any file on your Mac, including
+  emails, messages, and browsing history. Review which apps have this.
+check:
+  type: shell
+  command: |
+    count=$(sqlite3 '/Library/Application Support/com.apple.TCC/TCC.db' "SELECT COUNT(*) FROM access WHERE service='kTCCServiceSystemPolicyAllFiles' AND auth_value=2" 2>/dev/null)
+    if [ -z "$count" ] || [ "$count" = "" ]; then
+      echo "skipped"
+    elif [ "$count" -le 3 ]; then
+      echo "pass"
+    elif [ "$count" -le 8 ]; then
+      echo "warn"
+    else
+      echo "fail"
+    fi
+result:
+  string: "pass"
+severity: high
+macOS: ["14.0", "15.0", "26.0"]
+protection:
+  category: privacy
+  impact: high
+  tier: fullDiskAccess
+  profiles:
+    everyday: 0.7
+    professional: 0.8
+    technical: 1.0
+  threat_context: |
+    Full Disk Access is the most powerful permission on macOS. Apps with
+    this can read your entire filesystem including sensitive databases.
+  tags: [tcc, privacy-audit]

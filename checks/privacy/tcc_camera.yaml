@@ -1,0 +1,35 @@
+id: tcc_camera
+title: Camera access is limited
+discussion: |
+  Every app with camera permission can silently record video. Reviewing and
+  limiting camera access to only the apps you actively use reduces the risk
+  of surveillance by compromised or malicious applications.
+check:
+  type: shell
+  command: |
+    count=$(sqlite3 '/Library/Application Support/com.apple.TCC/TCC.db' "SELECT COUNT(*) FROM access WHERE service='kTCCServiceCamera' AND auth_value=2" 2>/dev/null)
+    if [ -z "$count" ] || [ "$count" = "" ]; then echo "skipped"
+    elif [ "$count" -le 5 ]; then echo "pass"
+    else echo "warn"
+    fi
+result:
+  string: "pass"
+fix: |
+  1. Open System Settings > Privacy & Security > Camera.
+  2. Review the list of apps with camera access.
+  3. Disable access for any app you do not actively use for video.
+severity: high
+macOS: ["14.0", "15.0", "26.0"]
+protection:
+  category: privacy
+  impact: high
+  tier: fullDiskAccess
+  profiles:
+    everyday: 0.9
+    professional: 1.0
+    technical: 1.0
+  threat_context: |
+    Spyware and stalkerware commonly request camera access. Reducing the
+    number of authorized apps limits the blast radius if any single app
+    is compromised or turns malicious.
+  tags: [tcc, surveillance, cis-benchmark]

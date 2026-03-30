@@ -1,0 +1,50 @@
+id: bonjour
+title: Bonjour multicast advertising disabled
+discussion: |
+  Bonjour automatically advertises your Mac's services on the local
+  network via multicast DNS. Disabling these advertisements makes
+  your Mac less visible on untrusted networks while still allowing
+  it to discover other services.
+check:
+  type: shell
+  command: |
+    output=$(defaults read /Library/Preferences/com.apple.mDNSResponder.plist NoMulticastAdvertisements 2>&1)
+    if echo "$output" | grep -q "1"; then
+      echo "pass"
+    elif echo "$output" | grep -qi "does not exist"; then
+      echo "warn"
+    elif echo "$output" | grep -q "0"; then
+      echo "fail"
+    else
+      echo "warn"
+    fi
+result:
+  string: "pass"
+fix: |
+  1. Open Terminal
+  2. Run: sudo defaults write /Library/Preferences/com.apple.mDNSResponder.plist NoMulticastAdvertisements -bool true
+  3. Restart mDNSResponder: sudo killall -HUP mDNSResponder
+severity: low
+macOS:
+  - "14.0"
+  - "15.0"
+  - "26.0"
+references:
+  cis:
+    benchmark:
+      - "2.2.3 (level 2)"
+protection:
+  category: network
+  impact: low
+  tier: none
+  profiles:
+    everyday: 0.5
+    professional: 0.8
+    technical: 1.0
+  threat_context: |
+    Bonjour multicast announces your Mac's name and available services
+    to every device on the network. On shared or public networks,
+    this helps attackers enumerate targets and identify services to exploit.
+  tags:
+    - network-security
+    - discovery

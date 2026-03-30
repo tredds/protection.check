@@ -1,0 +1,37 @@
+id: npm_audit
+title: Node.js projects checked for vulnerabilities
+discussion: |
+  npm packages can contain known vulnerabilities. Running npm audit
+  in your projects identifies packages that need updating.
+check:
+  type: shell
+  command: |
+    found=$(find "$HOME/Projects" "$HOME/Developer" "$HOME/Code" "$HOME/src" "$HOME/repos" -maxdepth 2 -name "package-lock.json" -type f 2>/dev/null | head -5)
+    if [ -z "$found" ]; then
+      echo "skipped"
+    else
+      count=$(echo "$found" | wc -l | tr -d ' ')
+      echo "warn"
+    fi
+result:
+  string: "pass"
+fix: |
+  1. Open Terminal
+  2. Navigate to each project directory
+  3. Run: npm audit
+  4. Fix critical issues: npm audit fix
+severity: high
+macOS: ["14.0", "15.0", "26.0"]
+protection:
+  category: developer
+  impact: high
+  tier: fullDiskAccess
+  profiles:
+    everyday: 0.0
+    professional: 0.2
+    technical: 0.9
+  threat_context: |
+    In 2025, 500+ npm packages were compromised via supply chain attacks
+    (Shai-Hulud worm, s1ngularity). Running npm audit catches known
+    vulnerable dependencies before they're exploited.
+  tags: [supply-chain, npm, dependency-audit]

@@ -1,0 +1,40 @@
+id: siri_suggestions
+title: Siri data sharing is opted out
+discussion: |
+  Siri can send usage data to Apple to improve its services. Opting out
+  prevents your voice queries, app usage patterns, and suggestions data
+  from being transmitted.
+check:
+  type: shell
+  command: |
+    val=$(defaults read com.apple.Siri NFPrefsSiriDataSharingOptInStatus 2>&1)
+    if [ "$val" = "1" ]; then
+      echo "pass"
+    elif echo "$val" | grep -qi "does not exist"; then
+      echo "pass"
+    elif [ "$val" = "2" ]; then
+      echo "warn"
+    else
+      echo "pass"
+    fi
+result:
+  string: "pass"
+fix: |
+  1. Open System Settings > Siri.
+  2. Disable "Improve Siri & Dictation" or equivalent data sharing toggle.
+  3. Review Siri Suggestions settings and disable where not needed.
+severity: low
+macOS: ["14.0", "15.0", "26.0"]
+protection:
+  category: privacy
+  impact: low
+  tier: none
+  profiles:
+    everyday: 0.4
+    professional: 0.6
+    technical: 0.8
+  threat_context: |
+    Voice data and usage patterns sent to cloud services expand your
+    attack surface and data footprint. Opting out is a simple step
+    toward reducing unnecessary data exposure.
+  tags: [telemetry, data-minimization, siri]

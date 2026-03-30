@@ -1,0 +1,52 @@
+id: login_items
+title: Login Items Count
+discussion: |
+  Login items run automatically when you sign in. Too many login items
+  slow down your Mac and increase the attack surface — each one is code
+  that executes with your user privileges. Malware often installs itself
+  as a login item to persist across restarts.
+check:
+  type: shell
+  command: |
+    val=$(osascript -e 'tell application "System Events" to get the name of every login item' 2>&1)
+    if echo "$val" | grep -q "error\|not allowed\|denied"; then
+      echo "warn"
+    elif [ -z "$val" ]; then
+      echo "warn"
+    else
+      count=$(echo "$val" | tr ',' '\n' | sed '/^$/d' | wc -l | tr -d ' ')
+      if [ "$count" -le 10 ]; then
+        echo "pass"
+      elif [ "$count" -le 20 ]; then
+        echo "warn"
+      else
+        echo "fail"
+      fi
+    fi
+result:
+  string: "pass"
+fix: |
+  1. Open System Settings > General > Login Items
+  2. Review each item — do you recognize it?
+  3. Remove anything you do not use or recognize
+  4. Keep the total under 10 for best security and performance
+severity: low
+macOS:
+  - "14.0"
+  - "15.0"
+  - "26.0"
+protection:
+  category: software
+  impact: low
+  tier: none
+  profiles:
+    everyday: 0.5
+    professional: 0.6
+    technical: 0.7
+  threat_context: |
+    Malware frequently registers itself as a login item to survive
+    reboots. A bloated login items list makes it harder to spot
+    unauthorized entries hiding among legitimate software.
+  tags:
+    - hygiene
+    - persistence-review

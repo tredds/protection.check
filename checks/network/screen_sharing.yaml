@@ -1,0 +1,46 @@
+id: screen_sharing
+title: Screen sharing disabled
+discussion: |
+  Screen sharing allows remote users to view and control your Mac.
+  Unless you need to provide remote support or access your Mac
+  remotely, this should be disabled to prevent unauthorized access.
+check:
+  type: shell
+  command: |
+    launchctl list com.apple.screensharing >/dev/null 2>&1
+    if [ $? -ne 0 ]; then
+      echo "pass"
+    else
+      echo "fail"
+    fi
+result:
+  string: "pass"
+fix: |
+  1. Open System Settings
+  2. Go to General > Sharing
+  3. Turn off Screen Sharing
+severity: high
+macOS:
+  - "14.0"
+  - "15.0"
+  - "26.0"
+references:
+  cis:
+    benchmark:
+      - "2.3.3 (level 1)"
+protection:
+  category: network
+  impact: high
+  tier: none
+  profiles:
+    everyday: 0.7
+    professional: 0.9
+    technical: 1.0
+  threat_context: |
+    Screen sharing gives full visual and input control of your Mac
+    to remote users. If enabled without strong authentication, an
+    attacker on your network could take complete control of your session.
+  fix_settings_path: "x-apple.systempreferences:com.apple.preferences.sharing?Services_ScreenSharing"
+  tags:
+    - sharing
+    - remote-access

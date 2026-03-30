@@ -1,0 +1,17 @@
+id: technical
+title: Technical
+description: |
+  For developers, journalists, activists, and anyone facing targeted threats.
+  All checks weighted high. SSH, git, supply chain, TCC permissions,
+  LaunchAgent audit, and phishing-resistant MFA are critical.
+defaults:
+  encryption: 1.0
+  system: 1.0
+  network: 1.0
+  authentication: 1.0
+  privacy: 1.0
+  software: 1.0
+  developer: 1.0
+  browser: 1.0
+  threat: 1.0
+  system_ui: 0.7

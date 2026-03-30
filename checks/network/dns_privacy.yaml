@@ -1,0 +1,50 @@
+id: dns_privacy
+title: Privacy-respecting DNS
+discussion: |
+  Your DNS provider can see every domain you visit. ISP default DNS
+  servers often log queries and may sell browsing data. Using a
+  privacy-focused DNS provider reduces this exposure.
+check:
+  type: shell
+  command: |
+    servers=$(scutil --dns 2>&1 | grep 'nameserver\[' | awk '{print $3}' | sort -u)
+    if [ -z "$servers" ]; then
+      echo "fail"
+    elif echo "$servers" | grep -qE "^(1\.1\.1\.1|1\.0\.0\.1|9\.9\.9\.9|149\.112\.112\.112|8\.8\.8\.8|8\.8\.4\.4|100\.100\.100\.100)$"; then
+      echo "pass"
+    else
+      echo "warn"
+    fi
+result:
+  string: "pass"
+fix: |
+  1. Open System Settings
+  2. Go to Network > Wi-Fi (or your active connection) > Details
+  3. Click DNS
+  4. Remove existing DNS servers
+  5. Add a privacy DNS: 1.1.1.1 (Cloudflare), 9.9.9.9 (Quad9), or 8.8.8.8 (Google)
+  6. Consider using encrypted DNS (DNS over HTTPS) for even stronger privacy
+severity: medium
+macOS:
+  - "14.0"
+  - "15.0"
+  - "26.0"
+references:
+  cis:
+    benchmark: []
+protection:
+  category: network
+  impact: medium
+  tier: none
+  profiles:
+    everyday: 0.5
+    professional: 0.8
+    technical: 0.9
+  threat_context: |
+    ISP DNS servers log every domain you visit and may share or sell
+    that data. Privacy DNS providers like Cloudflare (1.1.1.1) and
+    Quad9 (9.9.9.9) commit to minimal logging and faster resolution.
+  fix_settings_path: "x-apple.systempreferences:com.apple.preference.network"
+  tags:
+    - privacy
+    - dns

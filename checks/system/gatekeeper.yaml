@@ -1,0 +1,38 @@
+id: gatekeeper
+title: Gatekeeper app verification
+discussion: |
+  Gatekeeper ensures applications are digitally signed by a known developer
+  before they can run. This prevents most malware from executing.
+check:
+  type: shell
+  command: "/usr/sbin/spctl --status 2>&1 | /usr/bin/grep -c 'assessments enabled'"
+result:
+  integer: 1
+fix: |
+  1. Open System Settings
+  2. Go to Privacy & Security
+  3. Under "Allow applications downloaded from", select "App Store and identified developers"
+severity: critical
+macOS:
+  - "14.0"
+  - "15.0"
+  - "26.0"
+references:
+  cis:
+    benchmark:
+      - "2.6.5 (level 1)"
+protection:
+  category: system
+  impact: critical
+  tier: none
+  profiles:
+    everyday: 1.0
+    professional: 1.0
+    technical: 1.0
+  threat_context: |
+    Gatekeeper blocks unsigned apps. Most macOS malware is unsigned —
+    Gatekeeper stops it before it can run.
+  fix_settings_path: "x-apple.systempreferences:com.apple.preference.security?General"
+  tags:
+    - essential
+    - malware-defense

@@ -1,0 +1,46 @@
+id: file_sharing
+title: File sharing disabled
+discussion: |
+  SMB file sharing exposes your files to other devices on the network.
+  Unless you actively need to share files with other computers on your
+  local network, this service should be turned off.
+check:
+  type: shell
+  command: |
+    launchctl list com.apple.smbd >/dev/null 2>&1
+    if [ $? -ne 0 ]; then
+      echo "pass"
+    else
+      echo "fail"
+    fi
+result:
+  string: "pass"
+fix: |
+  1. Open System Settings
+  2. Go to General > Sharing
+  3. Turn off File Sharing
+severity: high
+macOS:
+  - "14.0"
+  - "15.0"
+  - "26.0"
+references:
+  cis:
+    benchmark:
+      - "2.3.1 (level 1)"
+protection:
+  category: network
+  impact: high
+  tier: none
+  profiles:
+    everyday: 0.7
+    professional: 0.9
+    technical: 1.0
+  threat_context: |
+    File sharing services expose your files to anyone on the same
+    network. On public or compromised networks, attackers can attempt
+    to access shared folders or exploit SMB vulnerabilities.
+  fix_settings_path: "x-apple.systempreferences:com.apple.preferences.sharing?Services_SMBFileSharing"
+  tags:
+    - sharing
+    - network-security

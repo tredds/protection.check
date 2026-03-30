@@ -1,0 +1,35 @@
+id: tcc_microphone
+title: Microphone access is limited
+discussion: |
+  Microphone access allows apps to listen to conversations and ambient
+  audio. Limiting this permission to only the apps that genuinely need it
+  protects against passive eavesdropping.
+check:
+  type: shell
+  command: |
+    count=$(sqlite3 '/Library/Application Support/com.apple.TCC/TCC.db' "SELECT COUNT(*) FROM access WHERE service='kTCCServiceMicrophone' AND auth_value=2" 2>/dev/null)
+    if [ -z "$count" ] || [ "$count" = "" ]; then echo "skipped"
+    elif [ "$count" -le 5 ]; then echo "pass"
+    else echo "warn"
+    fi
+result:
+  string: "pass"
+fix: |
+  1. Open System Settings > Privacy & Security > Microphone.
+  2. Review the list of apps with microphone access.
+  3. Disable access for any app you do not actively use for audio input.
+severity: high
+macOS: ["14.0", "15.0", "26.0"]
+protection:
+  category: privacy
+  impact: high
+  tier: fullDiskAccess
+  profiles:
+    everyday: 0.9
+    professional: 1.0
+    technical: 1.0
+  threat_context: |
+    A compromised app with microphone access can record conversations,
+    passwords spoken aloud, and sensitive meetings. This is a primary
+    vector for corporate espionage and stalkerware.
+  tags: [tcc, surveillance, cis-benchmark]

@@ -1,0 +1,50 @@
+id: safari_autofill
+title: Safari AutoFill Passwords
+discussion: |
+  Safari's built-in password autofill stores credentials in the macOS
+  Keychain. While more secure than Chrome's storage, Apple now provides
+  the dedicated Passwords app (macOS 15+) which offers better organization
+  and cross-platform sync. Disabling Safari's autofill and using a
+  dedicated manager avoids duplicate credential stores.
+check:
+  type: shell
+  command: |
+    output=$(defaults read com.apple.Safari AutoFillPasswords 2>&1)
+    if [ "$output" = "0" ]; then
+      echo "pass"
+    else
+      echo "warn"
+    fi
+result:
+  string: "pass"
+fix: |
+  1. Open Safari > Settings > AutoFill
+  2. Uncheck "Usernames and passwords"
+  3. Use a dedicated password manager (Passwords app, 1Password, Bitwarden)
+  4. Import any Safari-saved passwords to your chosen manager first
+severity: medium
+macOS:
+  - "14.0"
+  - "15.0"
+  - "26.0"
+references:
+  cis:
+    benchmark:
+      - "6.3.1 (level 1)"
+protection:
+  category: browser
+  impact: medium
+  tier: none
+  profiles:
+    everyday: 0.5
+    professional: 0.6
+    technical: 0.7
+  threat_context: |
+    Having passwords stored in multiple locations increases the risk
+    of exposure and makes it harder to audit which credentials exist
+    where. Consolidating to a single password manager improves both
+    security and usability.
+  tags:
+    - cis
+    - browser-security
+    - credential-hygiene

@@ -1,0 +1,36 @@
+id: tcc_accessibility
+title: Accessibility access is limited
+discussion: |
+  Accessibility permission grants an app the ability to control the Mac,
+  simulate input, read screen contents, and interact with other apps. It
+  is essentially a backdoor API if granted to malicious software.
+check:
+  type: shell
+  command: |
+    count=$(sqlite3 '/Library/Application Support/com.apple.TCC/TCC.db' "SELECT COUNT(*) FROM access WHERE service='kTCCServiceAccessibility' AND auth_value=2" 2>/dev/null)
+    if [ -z "$count" ] || [ "$count" = "" ]; then echo "skipped"
+    elif [ "$count" -le 5 ]; then echo "pass"
+    else echo "warn"
+    fi
+result:
+  string: "pass"
+fix: |
+  1. Open System Settings > Privacy & Security > Accessibility.
+  2. Review every app in the list carefully.
+  3. Remove any app you do not actively use or recognize.
+  4. Legitimate uses include window managers, automation tools, and password managers.
+severity: critical
+macOS: ["14.0", "15.0", "26.0"]
+protection:
+  category: privacy
+  impact: critical
+  tier: fullDiskAccess
+  profiles:
+    everyday: 1.0
+    professional: 1.0
+    technical: 1.0
+  threat_context: |
+    Accessibility access lets an app keylog, click buttons, read screen
+    text, and control the entire UI. Malware with this permission can
+    bypass most other security controls silently.
+  tags: [tcc, malware, privilege-escalation]

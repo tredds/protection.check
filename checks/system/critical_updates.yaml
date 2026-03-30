@@ -1,0 +1,41 @@
+id: critical_updates
+title: Critical security updates auto-install
+discussion: |
+  Critical security updates patch actively exploited vulnerabilities.
+  Auto-installing them ensures you're protected without waiting.
+check:
+  type: shell
+  command: |
+    val=$(/usr/bin/defaults read /Library/Preferences/com.apple.SoftwareUpdate CriticalUpdateInstall 2>&1)
+    if echo "$val" | grep -q "does not exist"; then
+      echo "pass"
+    elif [ "$val" = "1" ]; then
+      echo "pass"
+    else
+      echo "fail"
+    fi
+result:
+  string: "pass"
+fix: |
+  1. Open System Settings
+  2. Go to General > Software Update
+  3. Click info button next to Automatic Updates
+  4. Turn on "Install Security Responses and system files"
+severity: high
+macOS: ["14.0", "15.0", "26.0"]
+references:
+  cis:
+    benchmark: ["1.2 (level 1)"]
+protection:
+  category: system
+  impact: high
+  tier: none
+  profiles:
+    everyday: 1.0
+    professional: 1.0
+    technical: 0.9
+  threat_context: |
+    Critical updates fix vulnerabilities being actively exploited in the wild.
+    Delaying these by even a day increases exposure to known attacks.
+  fix_settings_path: "x-apple.systempreferences:com.apple.Software-Update-Preferences.extension"
+  tags: [essential, patching]

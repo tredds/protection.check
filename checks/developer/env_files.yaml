@@ -1,0 +1,48 @@
+id: env_files
+title: Exposed .env Files
+discussion: |
+  .env files commonly contain API keys, database passwords, and other
+  secrets. If these files exist in project directories, there is a risk
+  of accidentally committing them to version control or exposing them
+  through misconfigured web servers.
+check:
+  type: shell
+  command: |
+    count=$(find ~/Projects ~/Developer ~/Code ~/src ~/repos -maxdepth 3 -name '.env' -type f 2>/dev/null | wc -l | tr -d ' ')
+    if [ "$count" -eq 0 ]; then
+      echo "pass"
+    elif [ "$count" -le 3 ]; then
+      echo "warn"
+    else
+      echo "fail"
+    fi
+result:
+  string: "pass"
+fix: |
+  1. Review each .env file — does it contain real secrets?
+  2. Ensure .env is listed in .gitignore for every project
+  3. Move secrets to a proper secret manager (1Password CLI, Vault, etc.)
+  4. Use .env.example with placeholder values for documentation
+  5. Run: git log --all --full-history -- .env to check if any were committed
+severity: high
+macOS:
+  - "14.0"
+  - "15.0"
+  - "26.0"
+protection:
+  category: developer
+  impact: high
+  tier: none
+  profiles:
+    everyday: 0.0
+    professional: 0.5
+    technical: 1.0
+  threat_context: |
+    Leaked .env files are a top source of credential exposure. Automated
+    scanners constantly trawl GitHub for accidentally committed secrets.
+    A single exposed AWS key can result in thousands of dollars in charges
+    within hours.
+  tags:
+    - developer
+    - secret-exposure
+    - supply-chain

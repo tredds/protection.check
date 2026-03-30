@@ -1,0 +1,41 @@
+id: app_store_updates
+title: App Store auto-updates enabled
+discussion: |
+  Keeping App Store apps updated automatically ensures security patches
+  for installed apps are applied promptly.
+check:
+  type: shell
+  command: |
+    val=$(/usr/bin/defaults read /Library/Preferences/com.apple.commerce AutoUpdate 2>&1)
+    if echo "$val" | grep -q "does not exist"; then
+      echo "pass"
+    elif [ "$val" = "1" ]; then
+      echo "pass"
+    else
+      echo "warn"
+    fi
+result:
+  string: "pass"
+fix: |
+  1. Open System Settings
+  2. Go to General > Software Update
+  3. Click info button next to Automatic Updates
+  4. Turn on "Install application updates from the App Store"
+severity: medium
+macOS: ["14.0", "15.0", "26.0"]
+references:
+  cis:
+    benchmark: ["1.4 (level 1)"]
+protection:
+  category: system
+  impact: medium
+  tier: none
+  profiles:
+    everyday: 0.8
+    professional: 0.9
+    technical: 0.7
+  threat_context: |
+    Outdated apps can have security vulnerabilities. Auto-updating
+    from the App Store ensures patches arrive automatically.
+  fix_settings_path: "x-apple.systempreferences:com.apple.Software-Update-Preferences.extension"
+  tags: [patching, auto-update]

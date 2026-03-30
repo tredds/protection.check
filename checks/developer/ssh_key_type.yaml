@@ -1,0 +1,48 @@
+id: ssh_key_type
+title: SSH Key Algorithm
+discussion: |
+  Not all SSH key types are equally secure. Ed25519 keys are the current
+  best practice — fast, secure, and resistant to side-channel attacks.
+  ECDSA is acceptable. RSA is aging but still functional if 4096-bit.
+  DSA is broken and should never be used.
+check:
+  type: shell
+  command: |
+    if [ -f ~/.ssh/id_ed25519 ]; then
+      echo "pass"
+    elif [ -f ~/.ssh/id_ecdsa ]; then
+      echo "warn"
+    elif [ -f ~/.ssh/id_rsa ]; then
+      echo "warn"
+    elif [ -f ~/.ssh/id_dsa ]; then
+      echo "fail"
+    else
+      echo "pass"
+    fi
+result:
+  string: "pass"
+fix: |
+  1. Generate a new Ed25519 key: ssh-keygen -t ed25519 -C "your_email@example.com"
+  2. Add it to your SSH agent: ssh-add ~/.ssh/id_ed25519
+  3. Upload the public key to GitHub, GitLab, or your servers
+  4. Remove old DSA keys: rm ~/.ssh/id_dsa ~/.ssh/id_dsa.pub
+severity: medium
+macOS:
+  - "14.0"
+  - "15.0"
+  - "26.0"
+protection:
+  category: developer
+  impact: medium
+  tier: none
+  profiles:
+    everyday: 0.0
+    professional: 0.3
+    technical: 1.0
+  threat_context: |
+    DSA keys are cryptographically weak and vulnerable to attacks with
+    modern hardware. RSA keys under 2048 bits are similarly at risk.
+    Ed25519 provides 128-bit security with much shorter key sizes.
+  tags:
+    - developer
+    - cryptography

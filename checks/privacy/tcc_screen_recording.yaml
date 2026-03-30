@@ -1,0 +1,36 @@
+id: tcc_screen_recording
+title: Screen recording access is limited
+discussion: |
+  Screen recording permission lets an app capture everything visible on
+  screen, including passwords, private messages, financial data, and
+  sensitive documents. This is one of the most powerful permissions on macOS.
+check:
+  type: shell
+  command: |
+    count=$(sqlite3 '/Library/Application Support/com.apple.TCC/TCC.db' "SELECT COUNT(*) FROM access WHERE service='kTCCServiceScreenCapture' AND auth_value=2" 2>/dev/null)
+    if [ -z "$count" ] || [ "$count" = "" ]; then echo "skipped"
+    elif [ "$count" -le 5 ]; then echo "pass"
+    else echo "warn"
+    fi
+result:
+  string: "pass"
+fix: |
+  1. Open System Settings > Privacy & Security > Screen Recording.
+  2. Review the list of apps with screen recording access.
+  3. Remove any app you do not actively use for screen sharing or recording.
+  4. Be especially cautious with apps you don't recognize.
+severity: critical
+macOS: ["14.0", "15.0", "26.0"]
+protection:
+  category: privacy
+  impact: critical
+  tier: fullDiskAccess
+  profiles:
+    everyday: 1.0
+    professional: 1.0
+    technical: 1.0
+  threat_context: |
+    Screen recording captures everything: passwords as you type them,
+    private messages, financial information, and authentication codes.
+    Info-stealer malware prioritizes this permission above all others.
+  tags: [tcc, surveillance, info-stealer]

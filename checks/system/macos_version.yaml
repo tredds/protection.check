@@ -1,0 +1,46 @@
+id: macos_version
+title: macOS is up to date
+discussion: |
+  macOS updates include security patches that fix known vulnerabilities.
+  Running an outdated version leaves you exposed to attacks that have
+  already been fixed.
+check:
+  type: shell
+  command: |
+    update=$(/usr/sbin/softwareupdate -l 2>&1)
+    if echo "$update" | grep -q "Title: macOS"; then
+      echo "fail"
+    else
+      echo "pass"
+    fi
+result:
+  string: "pass"
+fix: |
+  1. Open System Settings
+  2. Go to General > Software Update
+  3. Click Update Now
+  4. Your Mac will restart to install
+severity: high
+macOS:
+  - "14.0"
+  - "15.0"
+  - "26.0"
+references:
+  cis:
+    benchmark:
+      - "1.1 (level 1)"
+protection:
+  category: system
+  impact: high
+  tier: none
+  profiles:
+    everyday: 1.0
+    professional: 1.0
+    technical: 1.0
+  threat_context: |
+    Security updates fix vulnerabilities that attackers actively exploit.
+    Delaying updates is one of the most common reasons Macs get compromised.
+  fix_settings_path: "x-apple.systempreferences:com.apple.Software-Update-Preferences.extension"
+  tags:
+    - essential
+    - patching

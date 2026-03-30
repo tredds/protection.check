@@ -1,0 +1,45 @@
+id: safari_extensions
+title: Safari Extension Count
+discussion: |
+  Safari extensions go through Apple's review process, which provides
+  more vetting than Chrome's Web Store. However, extensions still have
+  significant access to browsing data. Keeping the count low reduces
+  risk and improves browser performance.
+check:
+  type: shell
+  command: |
+    count=$(pluginkit -mAp -vvv 2>/dev/null | grep -c 'com.apple.Safari.extension' || echo "0")
+    if [ "$count" -le 5 ]; then
+      echo "pass"
+    elif [ "$count" -le 10 ]; then
+      echo "warn"
+    else
+      echo "fail"
+    fi
+result:
+  string: "pass"
+fix: |
+  1. Open Safari > Settings > Extensions
+  2. Review each extension — disable or uninstall what you do not use
+  3. For each remaining extension, check its website access permissions
+  4. Aim for 5 or fewer extensions
+severity: medium
+macOS:
+  - "14.0"
+  - "15.0"
+  - "26.0"
+protection:
+  category: browser
+  impact: medium
+  tier: fullDiskAccess
+  profiles:
+    everyday: 0.5
+    professional: 0.6
+    technical: 0.7
+  threat_context: |
+    While Safari's App Store review provides better vetting than other
+    browsers, extensions still have access to page content and can be
+    vectors for data exfiltration if compromised.
+  tags:
+    - browser-security
+    - extension-hygiene

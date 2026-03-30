@@ -1,0 +1,50 @@
+id: media_sharing
+title: Media sharing disabled
+discussion: |
+  Home sharing streams your music and media library to other devices
+  on the network. This exposes a network service and reveals your
+  media consumption to anyone on the same network.
+check:
+  type: shell
+  command: |
+    output=$(defaults read com.apple.amp.mediasharingd home-sharing-enabled 2>&1)
+    if echo "$output" | grep -q "0"; then
+      echo "pass"
+    elif echo "$output" | grep -qi "does not exist"; then
+      echo "pass"
+    elif echo "$output" | grep -q "1"; then
+      echo "fail"
+    else
+      echo "pass"
+    fi
+result:
+  string: "pass"
+fix: |
+  1. Open System Settings
+  2. Go to General > Sharing
+  3. Turn off Media Sharing
+severity: medium
+macOS:
+  - "14.0"
+  - "15.0"
+  - "26.0"
+references:
+  cis:
+    benchmark:
+      - "2.3.7 (level 1)"
+protection:
+  category: network
+  impact: medium
+  tier: none
+  profiles:
+    everyday: 0.6
+    professional: 0.9
+    technical: 1.0
+  threat_context: |
+    Media sharing runs a network service that advertises your Mac
+    and its media library. On shared or untrusted networks, this
+    increases discoverability and attack surface.
+  fix_settings_path: "x-apple.systempreferences:com.apple.preferences.sharing?Services_MediaSharing"
+  tags:
+    - sharing
+    - privacy

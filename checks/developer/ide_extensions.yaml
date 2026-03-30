@@ -1,0 +1,52 @@
+id: ide_extensions
+title: VS Code Extension Count
+discussion: |
+  Each VS Code extension runs with full access to your workspace and
+  can read, modify, or exfiltrate code. Extensions have been used as
+  attack vectors — malicious extensions on the VS Code Marketplace
+  have been found stealing credentials and injecting crypto miners.
+check:
+  type: shell
+  command: |
+    if ! command -v code >/dev/null 2>&1; then
+      echo "pass"
+    else
+      count=$(code --list-extensions 2>&1 | wc -l | tr -d ' ')
+      if [ "$count" -le 30 ]; then
+        echo "pass"
+      elif [ "$count" -le 50 ]; then
+        echo "warn"
+      else
+        echo "fail"
+      fi
+    fi
+result:
+  string: "pass"
+fix: |
+  1. Open VS Code and press Cmd+Shift+X to view extensions
+  2. Sort by install date and review extensions you do not recognize
+  3. Disable or uninstall extensions you no longer use
+  4. Prefer extensions with high download counts and verified publishers
+  5. Keep the total under 30 for a tighter attack surface
+severity: low
+macOS:
+  - "14.0"
+  - "15.0"
+  - "26.0"
+protection:
+  category: developer
+  impact: low
+  tier: none
+  profiles:
+    everyday: 0.0
+    professional: 0.2
+    technical: 0.6
+  threat_context: |
+    In 2024-2025, multiple malicious VS Code extensions were discovered
+    on the official marketplace. Extensions can access all open files,
+    terminal sessions, and network — making them a potent supply chain
+    attack vector.
+  tags:
+    - developer
+    - supply-chain
+    - extension-hygiene

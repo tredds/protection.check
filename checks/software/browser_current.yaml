@@ -1,0 +1,59 @@
+id: browser_current
+title: Browser Versions Readable
+discussion: |
+  Keeping browsers up to date is critical because browsers are the primary
+  attack surface for most users. Zero-day browser exploits are actively
+  traded and used in targeted attacks. This check verifies that installed
+  browsers can report their version — full version comparison requires
+  server-side data about latest releases.
+check:
+  type: shell
+  command: |
+    found="false"
+    for plist in \
+      "/Applications/Safari.app/Contents/Info.plist" \
+      "/Applications/Google Chrome.app/Contents/Info.plist" \
+      "/Applications/Firefox.app/Contents/Info.plist" \
+      "/Applications/Brave Browser.app/Contents/Info.plist" \
+      "/Applications/Arc.app/Contents/Info.plist"; do
+      if [ -f "$plist" ]; then
+        version=$(/usr/bin/defaults read "$plist" CFBundleShortVersionString 2>/dev/null)
+        if [ -n "$version" ]; then
+          found="true"
+        fi
+      fi
+    done
+    if [ "$found" = "true" ]; then
+      echo "pass"
+    else
+      echo "fail"
+    fi
+result:
+  string: "pass"
+fix: |
+  1. Open each browser you use
+  2. Safari: Apple menu > System Settings > General > Software Update
+  3. Chrome: Menu (three dots) > Help > About Google Chrome
+  4. Firefox: Menu (hamburger) > Help > About Firefox
+  5. Brave: Menu > About Brave
+  6. Arc: Arc menu > Check for Updates
+severity: high
+macOS:
+  - "14.0"
+  - "15.0"
+  - "26.0"
+protection:
+  category: software
+  impact: high
+  tier: none
+  profiles:
+    everyday: 0.8
+    professional: 1.0
+    technical: 1.0
+  threat_context: |
+    Browser vulnerabilities are the most commonly exploited attack vector
+    for drive-by downloads and watering hole attacks. Outdated browsers
+    leave known vulnerabilities unpatched.
+  tags:
+    - essential
+    - browser-security

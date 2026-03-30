@@ -1,0 +1,45 @@
+id: wake_for_network
+title: Wake for Network Access
+discussion: |
+  When "Wake for network access" is enabled, your Mac can be woken up
+  remotely by network traffic. While useful for remote management in
+  enterprise settings, it increases the attack surface for home users
+  by allowing the machine to be activated and potentially accessed
+  when you expect it to be sleeping.
+check:
+  type: shell
+  command: |
+    output=$(pmset -g 2>&1 | grep womp | awk '{print $2}')
+    if [ "$output" = "0" ]; then
+      echo "pass"
+    elif [ -z "$output" ]; then
+      echo "pass"
+    else
+      echo "fail"
+    fi
+result:
+  string: "pass"
+fix: |
+  1. Open System Settings > Energy (or Battery > Power Adapter)
+  2. Disable "Wake for network access"
+  3. Alternatively, run: sudo pmset -a womp 0
+severity: low
+macOS:
+  - "14.0"
+  - "15.0"
+  - "26.0"
+protection:
+  category: system_ui
+  impact: low
+  tier: none
+  profiles:
+    everyday: 0.4
+    professional: 0.5
+    technical: 0.6
+  threat_context: |
+    Wake-on-LAN can be abused by an attacker on the same network to
+    wake a sleeping Mac and attempt to exploit running services. This
+    is especially relevant on shared or public networks.
+  tags:
+    - network-exposure
+    - attack-surface

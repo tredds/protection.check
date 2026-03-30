@@ -1,0 +1,42 @@
+id: screen_lock_timeout
+title: Screen lock timeout is reasonable
+discussion: |
+  Even with screen lock enabled, a long idle timeout leaves a window of
+  vulnerability. The screensaver idle time should be 5 minutes or less for
+  strong protection.
+check:
+  type: shell
+  command: |
+    val=$(defaults -currentHost read com.apple.screensaver idleTime 2>&1)
+    if echo "$val" | grep -q "does not exist"; then
+      echo "warn"
+    elif [ "$val" -eq 0 ] 2>/dev/null; then
+      echo "fail"
+    elif [ "$val" -le 300 ] 2>/dev/null; then
+      echo "pass"
+    elif [ "$val" -le 600 ] 2>/dev/null; then
+      echo "warn"
+    else
+      echo "fail"
+    fi
+result:
+  string: "pass"
+fix: |
+  1. Open System Settings > Lock Screen.
+  2. Set "Start Screen Saver when inactive" to 5 minutes or less.
+  3. Alternatively, run: defaults -currentHost write com.apple.screensaver idleTime -int 300
+severity: high
+macOS: ["14.0", "15.0", "26.0"]
+protection:
+  category: authentication
+  impact: high
+  tier: none
+  profiles:
+    everyday: 1.0
+    professional: 1.0
+    technical: 1.0
+  threat_context: |
+    A 5-minute timeout balances usability with security. Longer timeouts
+    increase the window during which an unattended Mac can be accessed by
+    a passerby or malicious actor.
+  tags: [physical-access, cis-benchmark]

@@ -1,0 +1,45 @@
+id: ssh_config
+title: SSH config hardened
+discussion: |
+  A properly configured SSH config file prevents key leaking to
+  unexpected servers and ensures keys are managed by the SSH agent.
+check:
+  type: shell
+  command: |
+    configPath="$HOME/.ssh/config"
+    if [ ! -f "$configPath" ]; then
+      echo "warn"
+      exit 0
+    fi
+    config=$(cat "$configPath" 2>/dev/null | tr '[:upper:]' '[:lower:]')
+    hasIdentities=$(echo "$config" | grep -c "identitiesonly yes")
+    hasAgent=$(echo "$config" | grep -c "addkeystoagent")
+    if [ "$hasIdentities" -gt 0 ] && [ "$hasAgent" -gt 0 ]; then
+      echo "pass"
+    else
+      echo "warn"
+    fi
+result:
+  string: "pass"
+fix: |
+  1. Open Terminal
+  2. Edit ~/.ssh/config (create if it doesn't exist)
+  3. Add these lines under "Host *":
+     IdentitiesOnly yes
+     AddKeysToAgent yes
+     UseKeychain yes
+severity: medium
+macOS: ["14.0", "15.0", "26.0"]
+protection:
+  category: developer
+  impact: medium
+  tier: fullDiskAccess
+  profiles:
+    everyday: 0.0
+    professional: 0.2
+    technical: 0.9
+  threat_context: |
+    Without IdentitiesOnly, SSH may send all your keys to any server you
+    connect to, leaking which keys you have. AddKeysToAgent with UseKeychain
+    ensures passphrase-protected keys work smoothly.
+  tags: [ssh, hardening]

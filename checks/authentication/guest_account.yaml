@@ -1,0 +1,40 @@
+id: guest_account
+title: Guest account is disabled
+discussion: |
+  The guest account provides unauthenticated local access to the Mac. While
+  the session is sandboxed and wiped on logout, it still allows network
+  access and potential exploitation of local vulnerabilities.
+check:
+  type: shell
+  command: |
+    val=$(defaults read /Library/Preferences/com.apple.loginwindow GuestEnabled 2>&1)
+    if [ "$val" = "0" ]; then
+      echo "pass"
+    elif echo "$val" | grep -qi "does not exist"; then
+      echo "pass"
+    elif [ "$val" = "1" ]; then
+      echo "fail"
+    else
+      echo "warn"
+    fi
+result:
+  string: "pass"
+fix: |
+  1. Open System Settings > Users & Groups.
+  2. Click "Guest User".
+  3. Turn off "Allow guests to log in to this computer".
+severity: medium
+macOS: ["14.0", "15.0", "26.0"]
+protection:
+  category: authentication
+  impact: medium
+  tier: none
+  profiles:
+    everyday: 0.7
+    professional: 0.9
+    technical: 1.0
+  threat_context: |
+    Guest accounts can be used to probe local services, access shared
+    folders, or exploit kernel and userland vulnerabilities without needing
+    credentials. CIS 2.13.x recommends disabling guest access.
+  tags: [physical-access, cis-benchmark]

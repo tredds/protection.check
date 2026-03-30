@@ -1,0 +1,48 @@
+id: firewall
+title: macOS firewall
+discussion: |
+  The built-in application firewall blocks unwanted incoming network
+  connections. Without it, any application can accept connections from
+  the network, increasing your attack surface significantly.
+check:
+  type: shell
+  command: |
+    output=$(/usr/libexec/ApplicationFirewall/socketfilterfw --getglobalstate 2>&1)
+    if echo "$output" | grep -qi "enabled"; then
+      echo "pass"
+    elif echo "$output" | grep -qi "disabled"; then
+      echo "fail"
+    else
+      echo "fail"
+    fi
+result:
+  string: "pass"
+fix: |
+  1. Open System Settings
+  2. Go to Network > Firewall
+  3. Turn on the Firewall toggle
+severity: high
+macOS:
+  - "14.0"
+  - "15.0"
+  - "26.0"
+references:
+  cis:
+    benchmark:
+      - "2.2.1 (level 1)"
+protection:
+  category: network
+  impact: high
+  tier: none
+  profiles:
+    everyday: 0.8
+    professional: 1.0
+    technical: 1.0
+  threat_context: |
+    Without a firewall, any application on your Mac can accept incoming
+    network connections. Attackers on the same network can probe open
+    ports and exploit vulnerable services.
+  fix_settings_path: "x-apple.systempreferences:com.apple.preference.security?Firewall"
+  tags:
+    - essential
+    - network-security

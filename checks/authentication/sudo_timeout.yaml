@@ -1,0 +1,37 @@
+id: sudo_timeout
+title: Sudo timeout is configured
+discussion: |
+  By default, sudo caches credentials for 5 minutes. During that window,
+  any process running as your user can execute privileged commands without
+  a password prompt. Customizing the timeout reduces this exposure.
+check:
+  type: shell
+  command: |
+    count=$(cat /etc/sudoers 2>/dev/null | grep -c 'timestamp_timeout')
+    if [ "$count" -gt 0 ] 2>/dev/null; then
+      echo "pass"
+    else
+      echo "warn"
+    fi
+result:
+  string: "pass"
+fix: |
+  1. Run: sudo visudo
+  2. Add or modify the line: Defaults timestamp_timeout=0
+  3. A value of 0 requires a password every time. A value of 1 gives a 1-minute window.
+  4. Save and exit the editor.
+severity: low
+macOS: ["14.0", "15.0", "26.0"]
+protection:
+  category: authentication
+  impact: low
+  tier: none
+  profiles:
+    everyday: 0.0
+    professional: 0.2
+    technical: 0.8
+  threat_context: |
+    Malware that gains code execution in a user context can piggyback on
+    cached sudo credentials to escalate to root. Reducing or eliminating
+    the timeout closes this window.
+  tags: [privilege-escalation, hardening]

@@ -1,0 +1,52 @@
+id: remote_login
+title: Remote login (SSH) disabled
+discussion: |
+  Remote login enables SSH access to your Mac. Developers and system
+  administrators may need this, but for most users it represents an
+  unnecessary attack surface that should be disabled.
+check:
+  type: shell
+  command: |
+    launchctl list com.openssh.sshd >/dev/null 2>&1
+    ssh1=$?
+    launchctl list com.apple.sshd >/dev/null 2>&1
+    ssh2=$?
+    if [ $ssh1 -ne 0 ] && [ $ssh2 -ne 0 ]; then
+      echo "pass"
+    else
+      echo "warn"
+    fi
+result:
+  string: "pass"
+fix: |
+  1. Open System Settings
+  2. Go to General > Sharing
+  3. Turn off Remote Login
+  Note: If you need SSH for development, ensure you use key-based
+  authentication and restrict access to specific users.
+severity: high
+macOS:
+  - "14.0"
+  - "15.0"
+  - "26.0"
+references:
+  cis:
+    benchmark:
+      - "2.3.4 (level 1)"
+protection:
+  category: network
+  impact: high
+  tier: none
+  profiles:
+    everyday: 0.7
+    professional: 0.8
+    technical: 0.9
+  threat_context: |
+    SSH provides full command-line access to your Mac. Brute-force
+    attacks against SSH are common on any network. Even with strong
+    passwords, unnecessary SSH exposure increases risk.
+  fix_settings_path: "x-apple.systempreferences:com.apple.preferences.sharing?Services_RemoteLogin"
+  tags:
+    - sharing
+    - remote-access
+    - developer

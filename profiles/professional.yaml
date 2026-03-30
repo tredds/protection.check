@@ -1,0 +1,17 @@
+id: professional
+title: Professional
+description: |
+  For remote workers, freelancers, and small business owners.
+  All everyday checks plus higher weight on network security,
+  sharing services, browser security, and login item auditing.
+defaults:
+  encryption: 1.0
+  system: 1.0
+  network: 1.0
+  authentication: 1.0
+  privacy: 0.8
+  software: 1.0
+  developer: 0.3
+  browser: 0.9
+  threat: 0.9
+  system_ui: 0.5

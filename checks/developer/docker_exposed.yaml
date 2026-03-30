@@ -1,0 +1,40 @@
+id: docker_exposed
+title: Docker daemon not network-exposed
+discussion: |
+  If the Docker daemon is bound to a network address (0.0.0.0),
+  anyone on the network can execute arbitrary containers on your machine.
+  This is a remote code execution vulnerability.
+check:
+  type: shell
+  command: |
+    dockerInfo=$(docker info 2>/dev/null)
+    if [ $? -ne 0 ] || [ -z "$dockerInfo" ]; then
+      echo "skipped"
+      exit 0
+    fi
+    if echo "$dockerInfo" | grep -qi "tcp://0.0.0.0"; then
+      echo "fail"
+    else
+      echo "pass"
+    fi
+result:
+  string: "pass"
+fix: |
+  1. Open Docker Desktop
+  2. Go to Settings > General
+  3. Uncheck "Expose daemon on tcp://localhost:2375"
+  4. Or edit ~/.docker/daemon.json and remove tcp host binding
+severity: critical
+macOS: ["14.0", "15.0", "26.0"]
+protection:
+  category: developer
+  impact: critical
+  tier: fullDiskAccess
+  profiles:
+    everyday: 0.0
+    professional: 0.0
+    technical: 0.8
+  threat_context: |
+    A network-exposed Docker daemon allows anyone on your network to run
+    arbitrary containers — equivalent to full remote code execution.
+  tags: [docker, rce, network-exposure]

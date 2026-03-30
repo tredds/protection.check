@@ -1,0 +1,51 @@
+id: content_caching
+title: Content caching disabled
+discussion: |
+  Content caching stores Apple software updates and iCloud content
+  locally to share with other devices on your network. While useful
+  in managed environments, it runs a network service and stores
+  cached content that may be sensitive.
+check:
+  type: shell
+  command: |
+    output=$(defaults read /Library/Preferences/com.apple.AssetCache.plist Activated 2>&1)
+    if echo "$output" | grep -q "0"; then
+      echo "pass"
+    elif echo "$output" | grep -qi "does not exist"; then
+      echo "pass"
+    elif echo "$output" | grep -q "1"; then
+      echo "warn"
+    else
+      echo "pass"
+    fi
+result:
+  string: "pass"
+fix: |
+  1. Open System Settings
+  2. Go to General > Sharing
+  3. Turn off Content Caching
+severity: low
+macOS:
+  - "14.0"
+  - "15.0"
+  - "26.0"
+references:
+  cis:
+    benchmark:
+      - "2.3.8 (level 2)"
+protection:
+  category: network
+  impact: low
+  tier: none
+  profiles:
+    everyday: 0.5
+    professional: 0.7
+    technical: 0.9
+  threat_context: |
+    Content caching runs a local HTTP server that serves cached Apple
+    content. On shared networks, this service is visible and could
+    be probed. The cached content may also reveal software usage patterns.
+  fix_settings_path: "x-apple.systempreferences:com.apple.preferences.sharing?Services_ContentCaching"
+  tags:
+    - sharing
+    - network-security

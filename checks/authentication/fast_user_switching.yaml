@@ -1,0 +1,40 @@
+id: fast_user_switching
+title: Fast user switching is disabled
+discussion: |
+  Fast user switching allows multiple users to remain logged in
+  simultaneously. While convenient on shared Macs, it increases the attack
+  surface by keeping additional sessions active in memory.
+check:
+  type: shell
+  command: |
+    val=$(defaults read /Library/Preferences/.GlobalPreferences MultipleSessionEnabled 2>&1)
+    if [ "$val" = "0" ]; then
+      echo "pass"
+    elif echo "$val" | grep -qi "does not exist"; then
+      echo "pass"
+    elif [ "$val" = "1" ]; then
+      echo "warn"
+    else
+      echo "pass"
+    fi
+result:
+  string: "pass"
+fix: |
+  1. Open System Settings > Control Center.
+  2. Find "Fast User Switching" and set it to not show in menu bar or Control Center.
+  3. Alternatively, run: sudo defaults write /Library/Preferences/.GlobalPreferences MultipleSessionEnabled -bool false
+severity: low
+macOS: ["14.0", "15.0", "26.0"]
+protection:
+  category: authentication
+  impact: low
+  tier: none
+  profiles:
+    everyday: 0.3
+    professional: 0.5
+    technical: 0.7
+  threat_context: |
+    Active background sessions can be targeted by memory-scraping malware
+    or exploited via inter-session attacks. On single-user Macs this feature
+    provides no benefit and only adds risk.
+  tags: [session-management, cis-benchmark]

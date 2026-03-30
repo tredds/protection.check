@@ -1,0 +1,17 @@
+id: everyday
+title: Everyday
+description: |
+  For regular people, parents, and retirees. Focuses on the checks
+  that prevent stolen laptops, phishing, and malware downloads.
+  Developer and advanced network checks are weighted low or excluded.
+defaults:
+  encryption: 1.0
+  system: 1.0
+  network: 0.8
+  authentication: 1.0
+  privacy: 0.6
+  software: 0.9
+  developer: 0.0
+  browser: 0.7
+  threat: 0.8
+  system_ui: 0.3

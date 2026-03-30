@@ -1,0 +1,48 @@
+id: terminal_secure_keyboard
+title: Terminal Secure Keyboard Entry
+discussion: |
+  Secure Keyboard Entry prevents other applications from intercepting
+  keystrokes typed into Terminal. Without it, a keylogger or malicious
+  app could capture commands, passwords, and secrets you type in the
+  terminal — including SSH passwords, sudo passwords, and API tokens.
+check:
+  type: shell
+  command: |
+    output=$(defaults read com.apple.Terminal SecureKeyboardEntry 2>&1)
+    if [ "$output" = "1" ]; then
+      echo "pass"
+    else
+      echo "warn"
+    fi
+result:
+  string: "pass"
+fix: |
+  1. Open Terminal
+  2. In the menu bar, click Terminal > Secure Keyboard Entry
+  3. Ensure it has a checkmark next to it
+  4. Alternatively, run: defaults write com.apple.Terminal SecureKeyboardEntry -bool true
+severity: medium
+macOS:
+  - "14.0"
+  - "15.0"
+  - "26.0"
+references:
+  cis:
+    benchmark:
+      - "6.4.1 (level 1)"
+protection:
+  category: system_ui
+  impact: medium
+  tier: none
+  profiles:
+    everyday: 0.0
+    professional: 0.3
+    technical: 0.9
+  threat_context: |
+    Keyloggers and accessibility-abusing malware can intercept keystrokes
+    from other applications. Secure Keyboard Entry creates a direct path
+    from keyboard to Terminal, bypassing the accessibility subsystem.
+  tags:
+    - cis
+    - keylogger-defense
+    - developer

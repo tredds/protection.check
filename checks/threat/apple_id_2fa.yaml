@@ -1,0 +1,43 @@
+id: apple_id_2fa
+title: Apple ID Two-Factor Authentication
+discussion: |
+  Apple ID is the keys to your entire Apple ecosystem — iCloud data,
+  Find My, iMessage, purchases, and device management. Two-factor
+  authentication is mandatory for new accounts but older accounts
+  created before 2017 may not have it enabled. Without 2FA, anyone
+  with your Apple ID password has full access to everything.
+check:
+  type: guided
+  question: "Is two-factor authentication enabled on your Apple ID?"
+  deeplink: "x-apple.systempreferences:com.apple.preferences.AppleIDPrefPane"
+result:
+  string: "pass"
+fix: |
+  1. On your Mac: System Settings > [your name] > Sign-In & Security
+  2. Look for "Two-Factor Authentication" — it should say On
+  3. If it says Off, click "Turn On Two-Factor Authentication"
+  4. Follow the prompts to add a trusted phone number
+  5. On iPhone: Settings > [your name] > Sign-In & Security > Two-Factor Authentication
+  6. Consider adding a trusted phone number for a family member as backup
+severity: high
+macOS:
+  - "14.0"
+  - "15.0"
+  - "26.0"
+protection:
+  category: threat
+  impact: high
+  tier: none
+  profiles:
+    everyday: 0.9
+    professional: 0.9
+    technical: 0.8
+  threat_context: |
+    Apple ID compromise gives attackers access to iCloud Keychain
+    (all your passwords), Find My (physical tracking and device wiping),
+    iMessage history, photos, and the ability to lock you out of all
+    your Apple devices. This is one of the highest-impact single
+    account compromises possible.
+  tags:
+    - novel
+    - account-security

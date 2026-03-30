@@ -1,0 +1,42 @@
+id: ssh_passphrase
+title: SSH key has passphrase
+discussion: |
+  An SSH key without a passphrase can be used by anyone who gains
+  access to the file. A passphrase adds a second layer of protection.
+check:
+  type: shell
+  command: |
+    for keyFile in id_ed25519 id_rsa id_ecdsa; do
+      keyPath="$HOME/.ssh/$keyFile"
+      [ -f "$keyPath" ] || continue
+      ssh-keygen -y -P "" -f "$keyPath" >/dev/null 2>&1
+      if [ $? -eq 0 ]; then
+        echo "fail"
+        exit 0
+      else
+        echo "pass"
+        exit 0
+      fi
+    done
+    echo "skipped"
+result:
+  string: "pass"
+fix: |
+  1. Open Terminal
+  2. Run: ssh-keygen -p -f ~/.ssh/id_rsa (or your key file)
+  3. Enter a strong passphrase when prompted
+  4. This adds protection without changing the key itself
+severity: critical
+macOS: ["14.0", "15.0", "26.0"]
+protection:
+  category: developer
+  impact: critical
+  tier: fullDiskAccess
+  profiles:
+    everyday: 0.0
+    professional: 0.3
+    technical: 1.0
+  threat_context: |
+    Infostealers like AMOS specifically target SSH keys. A key without
+    a passphrase gives immediate server access to anyone who steals it.
+  tags: [ssh, credential-protection, infostealer]

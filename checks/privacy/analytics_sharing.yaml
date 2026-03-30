@@ -1,0 +1,40 @@
+id: analytics_sharing
+title: Analytics sharing is disabled
+discussion: |
+  macOS can automatically send diagnostic and usage data to Apple. While
+  Apple states this data is anonymized, disabling it reduces the amount of
+  information leaving your device and minimizes your data footprint.
+check:
+  type: shell
+  command: |
+    val=$(defaults read com.apple.SubmitDiagInfo AutoSubmit 2>&1)
+    if [ "$val" = "0" ]; then
+      echo "pass"
+    elif echo "$val" | grep -qi "does not exist"; then
+      echo "pass"
+    elif [ "$val" = "1" ]; then
+      echo "warn"
+    else
+      echo "pass"
+    fi
+result:
+  string: "pass"
+fix: |
+  1. Open System Settings > Privacy & Security > Analytics & Improvements.
+  2. Disable "Share Mac Analytics".
+  3. Disable "Share with App Developers" if also enabled.
+severity: low
+macOS: ["14.0", "15.0", "26.0"]
+protection:
+  category: privacy
+  impact: low
+  tier: none
+  profiles:
+    everyday: 0.5
+    professional: 0.7
+    technical: 0.9
+  threat_context: |
+    Telemetry data, even when anonymized, can be intercepted in transit
+    or de-anonymized through correlation. Minimizing outbound data is a
+    basic privacy hygiene step.
+  tags: [telemetry, data-minimization]

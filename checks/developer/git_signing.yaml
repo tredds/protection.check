@@ -1,0 +1,44 @@
+id: git_signing
+title: Git Commit Signing
+discussion: |
+  Without commit signing, anyone can set your name and email in their
+  git config and create commits that appear to be from you. Signed
+  commits prove cryptographically that you authored the code, which
+  matters for supply chain security and audit trails.
+check:
+  type: shell
+  command: |
+    output=$(git config --global commit.gpgsign 2>&1)
+    if [ "$output" = "true" ]; then
+      echo "pass"
+    else
+      echo "fail"
+    fi
+result:
+  string: "pass"
+fix: |
+  1. For SSH signing (easiest): git config --global gpg.format ssh
+  2. Set your signing key: git config --global user.signingkey ~/.ssh/id_ed25519.pub
+  3. Enable auto-signing: git config --global commit.gpgsign true
+  4. Alternatively, use GPG: brew install gnupg && gpg --gen-key
+  5. Upload your public key to GitHub under Settings > SSH and GPG keys
+severity: medium
+macOS:
+  - "14.0"
+  - "15.0"
+  - "26.0"
+protection:
+  category: developer
+  impact: medium
+  tier: none
+  profiles:
+    everyday: 0.0
+    professional: 0.2
+    technical: 0.8
+  threat_context: |
+    Supply chain attacks increasingly target git repositories. Signed
+    commits provide a verifiable chain of authorship and make it harder
+    to inject malicious code through impersonation.
+  tags:
+    - developer
+    - supply-chain

@@ -1,0 +1,51 @@
+id: finder_extensions
+title: Show File Extensions in Finder
+discussion: |
+  When file extensions are hidden, a file named "document.pdf.exe" appears
+  as just "document.pdf" — making it trivial for attackers to disguise
+  malicious files as harmless documents. Showing all extensions removes
+  this deception vector entirely.
+check:
+  type: shell
+  command: |
+    val=$(defaults read NSGlobalDomain AppleShowAllExtensions 2>&1)
+    if [ "$val" = "1" ]; then
+      echo "pass"
+    elif [ "$val" = "0" ]; then
+      echo "warn"
+    elif echo "$val" | grep -qi "does not exist"; then
+      echo "warn"
+    else
+      echo "warn"
+    fi
+result:
+  string: "pass"
+fix: |
+  1. Open Finder
+  2. Click Finder > Settings (or Preferences) in the menu bar
+  3. Click the Advanced tab
+  4. Check "Show all filename extensions"
+severity: low
+macOS:
+  - "14.0"
+  - "15.0"
+  - "26.0"
+references:
+  cis:
+    benchmark:
+      - "6.1.1 (level 1)"
+protection:
+  category: software
+  impact: low
+  tier: none
+  profiles:
+    everyday: 0.7
+    professional: 0.8
+    technical: 0.9
+  threat_context: |
+    Social engineering attacks frequently rely on hidden extensions
+    to make malicious files look like documents, images, or PDFs.
+    This is a CIS Level 1 recommendation for good reason.
+  tags:
+    - cis
+    - social-engineering-defense

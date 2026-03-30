@@ -1,0 +1,32 @@
+id: tcc_photos
+title: Photos access audit
+discussion: |
+  Apps with photos access can read your entire photo library.
+  Only apps that genuinely need photo access should have it.
+check:
+  type: shell
+  command: |
+    count=$(sqlite3 '/Library/Application Support/com.apple.TCC/TCC.db' "SELECT COUNT(*) FROM access WHERE service='kTCCServicePhotos' AND auth_value=2" 2>/dev/null)
+    if [ -z "$count" ] || [ "$count" = "" ]; then
+      echo "skipped"
+    elif [ "$count" -le 5 ]; then
+      echo "pass"
+    else
+      echo "warn"
+    fi
+result:
+  string: "pass"
+severity: medium
+macOS: ["14.0", "15.0", "26.0"]
+protection:
+  category: privacy
+  impact: medium
+  tier: fullDiskAccess
+  profiles:
+    everyday: 0.5
+    professional: 0.5
+    technical: 0.6
+  threat_context: |
+    Your photo library may contain screenshots of passwords, ID documents,
+    and private moments. Limit which apps can access it.
+  tags: [tcc, privacy-audit]

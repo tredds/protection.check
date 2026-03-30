@@ -1,0 +1,57 @@
+id: time_machine
+title: Time Machine backup
+discussion: |
+  Time Machine automatically backs up your Mac. If something goes wrong —
+  ransomware, hardware failure, or accidental deletion — you can restore everything.
+check:
+  type: shell
+  command: |
+    backup=$(/usr/bin/tmutil latestbackup 2>&1)
+    if echo "$backup" | grep -q "Failed to mount\|failed to mount"; then
+      echo "warn"
+    elif [ $? -ne 0 ] || [ -z "$backup" ]; then
+      dest=$(/usr/bin/tmutil destinationinfo 2>&1)
+      if echo "$dest" | grep -q "No destinations"; then
+        echo "fail"
+      elif echo "$dest" | grep -q "Name\|URL"; then
+        echo "warn"
+      else
+        echo "fail"
+      fi
+    else
+      echo "pass"
+    fi
+result:
+  string: "pass"
+fix: |
+  1. Open System Settings
+  2. Go to General
+  3. Click Time Machine
+  4. Click Add Backup Disk
+  5. Choose a disk and click Set Up Disk
+severity: high
+macOS:
+  - "14.0"
+  - "15.0"
+  - "26.0"
+references:
+  cis:
+    benchmark:
+      - "6.5.1 (level 1)"
+protection:
+  category: encryption
+  impact: high
+  tier: none
+  profiles:
+    everyday: 0.8
+    professional: 0.9
+    technical: 0.7
+  threat_context: |
+    Ransomware encrypts your files and demands payment. Time Machine gives you
+    a way to restore everything without paying. It also protects against hardware
+    failure and accidental deletion.
+  fix_settings_path: "x-apple.systempreferences:com.apple.Time-Machine-Preferences"
+  learn_path: /learn/encryption/time-machine
+  tags:
+    - backup
+    - ransomware-defense

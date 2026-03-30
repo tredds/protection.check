@@ -1,0 +1,43 @@
+id: git_email
+title: Git Email Configured
+discussion: |
+  A globally configured git email ensures your commits are properly
+  attributed. Without it, git may use your system hostname or a
+  placeholder, which creates confusing commit history and can
+  inadvertently leak your machine's local hostname.
+check:
+  type: shell
+  command: |
+    output=$(git config --global user.email 2>&1)
+    if [ -n "$output" ]; then
+      echo "pass"
+    else
+      echo "fail"
+    fi
+result:
+  string: "pass"
+fix: |
+  1. Set your email: git config --global user.email "you@example.com"
+  2. For privacy, use your GitHub noreply address:
+     git config --global user.email "username@users.noreply.github.com"
+  3. Verify: git config --global user.email
+severity: low
+macOS:
+  - "14.0"
+  - "15.0"
+  - "26.0"
+protection:
+  category: developer
+  impact: low
+  tier: none
+  profiles:
+    everyday: 0.0
+    professional: 0.2
+    technical: 0.7
+  threat_context: |
+    An unconfigured git email can leak your local machine hostname in
+    commit metadata. Using a noreply address prevents email harvesting
+    from public repositories.
+  tags:
+    - developer
+    - privacy

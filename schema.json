@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Protection Check Definition",
+  "type": "object",
+  "required": ["id", "title", "discussion", "check", "severity", "macOS", "protection"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+    "title": { "type": "string" },
+    "discussion": { "type": "string" },
+    "check": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": { "enum": ["shell", "guided", "android_api", "ios_api", "http"] },
+        "command": { "type": "string" },
+        "question": { "type": "string" },
+        "deeplink": { "type": "string" }
+      }
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "integer": { "type": "integer" },
+        "string": { "type": "string" }
+      }
+    },
+    "fix": { "type": "string" },
+    "severity": { "enum": ["critical", "high", "medium", "low"] },
+    "macOS": { "type": "array", "items": { "type": "string" } },
+    "references": { "type": "object" },
+    "protection": {
+      "type": "object",
+      "required": ["category", "impact", "tier", "profiles"],
+      "properties": {
+        "category": { "enum": ["encryption", "system", "system_ui", "network", "authentication", "privacy", "software", "developer", "browser", "threat"] },
+        "impact": { "enum": ["critical", "high", "medium", "low"] },
+        "tier": { "enum": ["none", "fullDiskAccess", "admin"] },
+        "profiles": {
+          "type": "object",
+          "required": ["everyday", "professional", "technical"],
+          "properties": {
+            "everyday": { "type": "number", "minimum": 0, "maximum": 1 },
+            "professional": { "type": "number", "minimum": 0, "maximum": 1 },
+            "technical": { "type": "number", "minimum": 0, "maximum": 1 }
+          }
+        },
+        "threat_context": { "type": "string" },
+        "fix_settings_path": { "type": "string" },
+        "learn_path": { "type": "string" },
+        "tags": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

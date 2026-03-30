@@ -1,0 +1,38 @@
+id: admin_count
+title: Limited admin accounts
+discussion: |
+  Every admin account is a potential escalation path. Keeping the number of
+  admin users to a minimum reduces the attack surface if any single account
+  is compromised.
+check:
+  type: shell
+  command: |
+    members=$(dscl . -read /Groups/admin GroupMembership 2>&1 | sed 's/GroupMembership: //' | tr ' ' '\n' | grep -v '^root$' | grep -v '^$' | wc -l | tr -d ' ')
+    if [ "$members" -le 1 ] 2>/dev/null; then
+      echo "pass"
+    elif [ "$members" -eq 2 ] 2>/dev/null; then
+      echo "warn"
+    else
+      echo "fail"
+    fi
+result:
+  string: "pass"
+fix: |
+  1. Open System Settings > Users & Groups.
+  2. For each non-primary admin account, click the account and change it to a Standard user.
+  3. Keep only one admin account for system administration tasks.
+severity: medium
+macOS: ["14.0", "15.0", "26.0"]
+protection:
+  category: authentication
+  impact: medium
+  tier: none
+  profiles:
+    everyday: 0.8
+    professional: 1.0
+    technical: 1.0
+  threat_context: |
+    Malware and social engineering attacks that compromise a standard user
+    account are far less damaging than those that compromise an admin account.
+    The principle of least privilege limits blast radius.
+  tags: [privilege-escalation, cis-benchmark]

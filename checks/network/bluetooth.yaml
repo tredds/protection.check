@@ -1,0 +1,51 @@
+id: bluetooth
+title: Bluetooth not unnecessarily discoverable
+discussion: |
+  Bluetooth left on when not in use increases your attack surface.
+  While modern Bluetooth is generally secure, keeping it enabled
+  and discoverable allows tracking and potential exploitation.
+check:
+  type: shell
+  command: |
+    output=$(defaults read /Library/Preferences/com.apple.Bluetooth ControllerPowerState 2>&1)
+    if echo "$output" | grep -q "0"; then
+      echo "pass"
+    elif echo "$output" | grep -qi "does not exist"; then
+      echo "pass"
+    elif echo "$output" | grep -q "1"; then
+      echo "warn"
+    else
+      echo "pass"
+    fi
+result:
+  string: "pass"
+fix: |
+  1. Open System Settings
+  2. Go to Bluetooth
+  3. Turn off Bluetooth when not in use
+  4. If you use Bluetooth peripherals, keep it on but be aware of
+     the trade-off between convenience and security
+severity: low
+macOS:
+  - "14.0"
+  - "15.0"
+  - "26.0"
+references:
+  cis:
+    benchmark: []
+protection:
+  category: network
+  impact: low
+  tier: none
+  profiles:
+    everyday: 0.5
+    professional: 0.6
+    technical: 0.8
+  threat_context: |
+    Bluetooth vulnerabilities have been used for device tracking and
+    proximity attacks. While rare, exploits like BlueBorne demonstrated
+    that Bluetooth can be a vector for remote code execution.
+  fix_settings_path: "x-apple.systempreferences:com.apple.BluetoothSettings"
+  tags:
+    - wireless
+    - physical-proximity
